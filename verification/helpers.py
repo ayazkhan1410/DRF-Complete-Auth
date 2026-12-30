@@ -4,7 +4,7 @@ from django.core.mail import EmailMessage
 import os
 
 class UserManager(BaseUserManager):
-    def create_user(self, email, name,tc, password=None, password2=None):
+    def create_user(self, email, name, tc=True, password=None):
         """
         Creates and saves a User with the given email,name,tc
         and password.
@@ -22,7 +22,7 @@ class UserManager(BaseUserManager):
         user.save(using=self._db)
         return user
 
-    def create_superuser(self, email, name,tc, password=None):
+    def create_superuser(self, email, name, tc=True, password=None):
         """
         Creates and saves a User with the given email,name,tc
         and password.

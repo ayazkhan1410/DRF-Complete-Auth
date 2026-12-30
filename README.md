@@ -38,7 +38,22 @@ This project is a complete implementation of an authentication system using Djan
    python manage.py createsuperuser
    ```
 
-6. **Run the development server:**
+6. **Set environment variables** in a `.env` file (never commit it):
+
+   | Variable | Purpose |
+   |---|---|
+   | `DJANGO_SECRET_KEY` | Signs JWTs, sessions and reset links. Required when `DJANGO_DEBUG` is not `True` |
+   | `DJANGO_DEBUG` | `True` by default for local use |
+   | `DJANGO_ALLOWED_HOSTS` | Comma-separated host names |
+   | `PASSWORD_RESET_URL` | Start of the reset link sent by email |
+   | `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_FROM` | Email account for reset links |
+
+7. **Run the tests:**
+   ```bash
+   python manage.py test
+   ```
+
+8. **Run the development server:**
    ```bash
    python manage.py runserver
    ```
@@ -47,14 +62,15 @@ This project is a complete implementation of an authentication system using Djan
 
 ### 1. Registration
 
-- **URL**: `/api/register/`
+- **URL**: `/api/user/register/`
 - **Method**: `POST`
 - **Request Body**: 
   ```json
   {
+    "name": "Your Name",
     "email": "user@example.com",
-    "password": "yourpassword",
-    "password2": "yourpassword"
+    "password": "yourpassword@1",
+    "password2": "yourpassword@1"
   }
   ```
 - **Response**:
@@ -63,7 +79,7 @@ This project is a complete implementation of an authentication system using Djan
 
 ### 2. Login
 
-- **URL**: `/api/login/`
+- **URL**: `/api/user/login/`
 - **Method**: `POST`
 - **Request Body**:
   ```json
@@ -74,28 +90,29 @@ This project is a complete implementation of an authentication system using Djan
   ```
 - **Response**:
   - **200 OK**: Login successful with a JWT token.
-  - **404 Not Found**: Invalid credentials.
+  - **401 Unauthorized**: Invalid credentials.
 
 ### 3. Profile
 
-- **URL**: `/api/profile/`
+- **URL**: `/api/user/profile/`
 - **Method**: `GET`
 - **Headers**: 
   ```http
   Authorization: Bearer <access_token>
   ```
 - **Response**:
-  - **200 OK**: Returns the user's profile information.
+  - **200 OK**: Returns the user's id, name and email.
 
 ### 4. Change Password
 
-- **URL**: `/api/change-password/`
+- **URL**: `/api/user/change-password/`
 - **Method**: `POST`
 - **Request Body**:
   ```json
   {
-    "old_password": "oldpassword",
-    "new_password": "newpassword"
+    "old_password": "yourpassword@1",
+    "password": "newpassword@1",
+    "password2": "newpassword@1"
   }
   ```
 - **Response**:
@@ -104,7 +121,7 @@ This project is a complete implementation of an authentication system using Djan
 
 ### 5. Password Reset
 
-- **URL**: `/api/reset-password/`
+- **URL**: `/api/user/rest-password/`
 - **Method**: `POST`
 - **Request Body**:
   ```json
@@ -113,17 +130,18 @@ This project is a complete implementation of an authentication system using Djan
   }
   ```
 - **Response**:
-  - **200 OK**: Password reset link sent successfully.
+  - **200 OK**: A reset link is sent if the email is registered. The reply is the same either way.
   - **400 Bad Request**: Validation errors.
 
 ### 6. Confirm Password Reset
 
-- **URL**: `/api/reset-password-confirm/{uid}/{token}/`
+- **URL**: `/api/user/password-rest/{uid}/{token}/`
 - **Method**: `POST`
 - **Request Body**:
   ```json
   {
-    "new_password": "newpassword"
+    "password": "newpassword@1",
+    "password2": "newpassword@1"
   }
   ```
 - **Response**:
